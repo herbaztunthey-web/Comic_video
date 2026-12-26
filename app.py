@@ -219,16 +219,16 @@ class Handler(BaseHTTPRequestHandler):
                 pid = safe_id(path.rsplit("/", 1)[1])
                 f = E.PROJECTS/(pid+".json")
                 return self.respond(200, json.loads(f.read_text(encoding="utf-8"))) if f.is_file() else self.error(404, "Project not found.")
-            if path.startswith("/api/job/"):
-                jid = safe_id(path.rsplit("/", 1)[1])
-                with LOCK:
-    j = JOBS.get(jid)
-if not j:
-    out_file = E.OUTPUTS / f"{jid}.mp4"
-    if out_file.exists():
-        return self.respond(200, {"id": jid, "state": "done", "progress": 100, "file": f"/outputs/{jid}.mp4", "message": "Export ready"})
-    return self.error(404, "Job not found.")
-return self.respond(200, {k: v for k, v in j.items() if k != "cancel"})
+                    if path.startswith("/api/job/"):
+            jid = safe_id(path.rsplit("/", 1)[1])
+            with LOCK:
+                j = JOBS.get(jid)
+            if not j:
+                out_file = E.OUTPUTS / f"{jid}.mp4"
+                if out_file.exists():
+                    return self.respond(200, {"id": jid, "state": "done", "progress": 100, "file": f"/outputs/{jid}.mp4", "message": "Export ready"})
+                return self.error(404, "Job not found.")
+            return self.respond(200, {k: v for k, v in j.items() if k != "cancel"})
 
             if path.startswith(("/media/", "/demo/")):
                 return self.send_file(E.resolve_asset(path[1:]))

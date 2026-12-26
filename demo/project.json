@@ -1,0 +1,247 @@
+{
+  "name": "The Forbidden Forest",
+  "series": "The Secret of the Last Light",
+  "episode": "04",
+  "premise": "Daniel and Amara follow a mysterious golden key to an ancient tree and discover a hidden entrance.",
+  "characters": "Daniel: young African man, olive polo and tan trousers. Amara: young African woman, long braids, yellow blouse. Kiko: orange fox, blue scarf. Professor Beak: green-gold parrot. Shadow: black crow, amber eyes. Elias: elderly man, full silver beard, brown robe and staff.",
+  "preset": "standard",
+  "music": "",
+  "music_volume": 0.16,
+  "music_loop": true,
+  "duck": true,
+  "scenes": [
+    {
+      "name": "The old map",
+      "duration": 28,
+      "image": "demo/forest_scene_01.jpg",
+      "voice": "demo/forest_audio_01.mp3",
+      "voice_volume": 1,
+      "voice_offset": 0,
+      "sfx": "",
+      "sfx_volume": 0.45,
+      "sfx_offset": 0,
+      "motion": "push",
+      "framing": "cover",
+      "fade": true,
+      "card": "THE SECRET OF THE LAST LIGHT — THE FORBIDDEN FOREST",
+      "prompt": "The old map. Cinematic 3D animated African fantasy adventure. Preserve the reference characters and environment. Vertical 9:16, rich atmospheric lighting, no words.",
+      "cues": [
+        {
+          "start": 8.0,
+          "end": 12.68,
+          "speaker": "NARRATOR",
+          "text": "At sunrise, Elias returned with an old map. The erased"
+        },
+        {
+          "start": 12.68,
+          "end": 17.37,
+          "speaker": "NARRATOR",
+          "text": "photograph and the golden key both pointed toward the forest."
+        },
+        {
+          "start": 20.0,
+          "end": 26.14,
+          "speaker": "DANIEL",
+          "text": "If my grandfather disappeared there, I need to see it for myself."
+        }
+      ]
+    },
+    {
+      "name": "Into the forest",
+      "duration": 29,
+      "image": "demo/forest_scene_02.jpg",
+      "voice": "demo/forest_audio_02.mp3",
+      "voice_volume": 1,
+      "voice_offset": 0,
+      "sfx": "",
+      "sfx_volume": 0.45,
+      "sfx_offset": 0,
+      "motion": "push",
+      "framing": "cover",
+      "fade": true,
+      "card": "",
+      "prompt": "Into the forest. Cinematic 3D animated African fantasy adventure. Preserve the reference characters and environment. Vertical 9:16, rich atmospheric lighting, no words.",
+      "cues": [
+        {
+          "start": 3.0,
+          "end": 7.55,
+          "speaker": "AMARA",
+          "text": "We stay together. Nobody goes wandering off alone."
+        },
+        {
+          "start": 14.0,
+          "end": 17.09,
+          "speaker": "PROFESSOR BEAK",
+          "text": "These woods are older than the"
+        },
+        {
+          "start": 17.09,
+          "end": 20.69,
+          "speaker": "PROFESSOR BEAK",
+          "text": "village. Even the trees remember the guardians."
+        }
+      ]
+    },
+    {
+      "name": "The spiderweb",
+      "duration": 29,
+      "image": "demo/forest_scene_03.jpg",
+      "voice": "demo/forest_audio_03.mp3",
+      "voice_volume": 1,
+      "voice_offset": 0,
+      "sfx": "",
+      "sfx_volume": 0.45,
+      "sfx_offset": 0,
+      "motion": "pull",
+      "framing": "cover",
+      "fade": true,
+      "card": "",
+      "prompt": "The spiderweb. Cinematic 3D animated African fantasy adventure. Preserve the reference characters and environment. Vertical 9:16, rich atmospheric lighting, no words.",
+      "cues": [
+        {
+          "start": 1.0,
+          "end": 7.31,
+          "speaker": "KIKO",
+          "text": "Excellent plan. Especially the part where nobody wanders into a giant spiderweb."
+        },
+        {
+          "start": 15.0,
+          "end": 18.87,
+          "speaker": "NARRATOR",
+          "text": "As they walked deeper, the sunlight faded. The"
+        },
+        {
+          "start": 18.87,
+          "end": 22.74,
+          "speaker": "NARRATOR",
+          "text": "key began to glow like a tiny sun."
+        }
+      ]
+    },
+    {
+      "name": "The three circles",
+      "duration": 29,
+      "image": "demo/forest_scene_04.jpg",
+      "voice": "demo/forest_audio_04.mp3",
+      "voice_volume": 1,
+      "voice_offset": 0,
+      "sfx": "",
+      "sfx_volume": 0.45,
+      "sfx_offset": 0,
+      "motion": "push",
+      "framing": "cover",
+      "fade": true,
+      "card": "",
+      "prompt": "The three circles. Cinematic 3D animated African fantasy adventure. Preserve the reference characters and environment. Vertical 9:16, rich atmospheric lighting, no words.",
+      "cues": [
+        {
+          "start": 1.0,
+          "end": 4.0,
+          "speaker": "AMARA",
+          "text": "Look! The three rings on the"
+        },
+        {
+          "start": 4.0,
+          "end": 7.51,
+          "speaker": "AMARA",
+          "text": "stone match the ones on your key."
+        },
+        {
+          "start": 12.0,
+          "end": 17.8,
+          "speaker": "DANIEL",
+          "text": "Then this must be the entrance. But where is the door?"
+        }
+      ]
+    },
+    {
+      "name": "A warning from Shadow",
+      "duration": 29,
+      "image": "demo/forest_scene_05.jpg",
+      "voice": "demo/forest_audio_05.mp3",
+      "voice_volume": 1,
+      "voice_offset": 0,
+      "sfx": "",
+      "sfx_volume": 0.45,
+      "sfx_offset": 0,
+      "motion": "right",
+      "framing": "cover",
+      "fade": true,
+      "card": "",
+      "prompt": "A warning from Shadow. Cinematic 3D animated African fantasy adventure. Preserve the reference characters and environment. Vertical 9:16, rich atmospheric lighting, no words.",
+      "cues": [
+        {
+          "start": 1.0,
+          "end": 6.38,
+          "speaker": "SHADOW",
+          "text": "Do you really believe that old man told you everything?"
+        },
+        {
+          "start": 12.0,
+          "end": 16.61,
+          "speaker": "DANIEL",
+          "text": "Shadow! What do you know about my grandfather?"
+        },
+        {
+          "start": 22.0,
+          "end": 28.39,
+          "speaker": "SHADOW",
+          "text": "Follow the light, Daniel. And remember, not every shadow is your enemy."
+        }
+      ]
+    },
+    {
+      "name": "The hidden staircase",
+      "duration": 30,
+      "image": "demo/forest_scene_06.jpg",
+      "voice": "demo/forest_audio_06.mp3",
+      "voice_volume": 1,
+      "voice_offset": 0,
+      "sfx": "",
+      "sfx_volume": 0.45,
+      "sfx_offset": 0,
+      "motion": "push",
+      "framing": "cover",
+      "fade": true,
+      "card": "",
+      "prompt": "The hidden staircase. Cinematic 3D animated African fantasy adventure. Preserve the reference characters and environment. Vertical 9:16, rich atmospheric lighting, no words.",
+      "cues": [
+        {
+          "start": 5.0,
+          "end": 8.44,
+          "speaker": "NARRATOR",
+          "text": "The ancient roots trembled and moved apart."
+        },
+        {
+          "start": 8.44,
+          "end": 11.87,
+          "speaker": "NARRATOR",
+          "text": "A staircase appeared, descending beneath the forest."
+        },
+        {
+          "start": 19.0,
+          "end": 25.2,
+          "speaker": "AMARA",
+          "text": "Daniel, I can hear something down there. It sounds like a heartbeat."
+        }
+      ]
+    },
+    {
+      "name": "Cliffhanger",
+      "duration": 6,
+      "image": "",
+      "voice": "demo/forest_audio_07.mp3",
+      "voice_volume": 1,
+      "voice_offset": 0,
+      "sfx": "",
+      "sfx_volume": 0.45,
+      "sfx_offset": 0,
+      "motion": "still",
+      "framing": "cover",
+      "fade": true,
+      "card": "WHAT IS BURIED BENEATH THE TREE?\nTO BE CONTINUED…",
+      "prompt": "Cliffhanger. Cinematic 3D animated African fantasy adventure. Preserve the reference characters and environment. Vertical 9:16, rich atmospheric lighting, no words.",
+      "cues": []
+    }
+  ]
+}

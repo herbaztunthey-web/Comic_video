@@ -500,9 +500,9 @@ class Handler(BaseHTTPRequestHandler):
 
             return self.error(404, "Not found.")
         except Exception as exc:
-            self.error(400, str(exc)[:2200])
-
-
+            import traceback
+            return self.error(500, traceback.format_exc())
+           
 def main():
     default_port = int(os.environ.get("PORT", 8765))
     parser = argparse.ArgumentParser(

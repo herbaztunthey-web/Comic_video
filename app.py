@@ -5,6 +5,12 @@ import json
 import mimetypes
 import os
 import random
+import math
+import struct
+import wave
+import urllib.error
+import urllib.parse
+import urllib.request
 import re
 import secrets
 import shutil
@@ -15,10 +21,8 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, unquote
-
 from PIL import Image
 import engine as E
-
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 TOKEN = secrets.token_urlsafe(32)

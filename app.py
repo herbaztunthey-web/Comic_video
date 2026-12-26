@@ -334,9 +334,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(200, {"ref": f"media/{name}", "name": name})
 
             if path == "/api/generate-sfx":
-                import wave
-                import struct
-                import math
+               
         
                 body = self.json_body()
             sfx = str(body.get("sfx", "stream")).strip()

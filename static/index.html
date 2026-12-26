@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="studio-key" content="__STUDIO_TOKEN__"><title>PiscartSynergy AI Comic Studio</title><link rel="stylesheet" href="/studio.css"></head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="PiscartSynergy AI Comic Studio"><span class="brand-symbol">PS</span><span><strong>Piscart<span>Synergy</span></strong><small>AI COMIC STUDIO</small></span></a>
+  <div class="top-actions"><span class="status" id="engineStatus">Checking engine</span><button id="newBtn" class="ghost">New</button><button id="demoBtn" class="ghost">Load demo</button><button id="saveBtn" class="secondary">Save project</button><button id="renderBtn" class="primary">Export MP4 <span>↗</span></button></div>
+</header>
+<main class="shell">
+  <aside class="left panel">
+    <div class="panel-head"><h2>Project</h2><span id="saveState" class="subtle">Not saved</span></div>
+    <label>Series name<input id="series" placeholder="Series name"></label>
+    <label>Episode title<input id="name" placeholder="Episode title"></label>
+    <div class="form-row"><label>Episode<input id="episode" placeholder="01"></label><label>Resolution<select id="preset"><option value="draft">480p draft</option><option value="standard">720p HD</option><option value="fullhd">1080p Full HD</option></select></label></div>
+    <label>Saved projects<select id="savedProjects"><option value="">Select a project</option></select></label>
+    <hr>
+    <div class="panel-head"><h2>Story planning</h2></div>
+    <label>Story premise<textarea id="premise" rows="4" placeholder="What happens in this episode?"></textarea></label>
+    <label>Character reference notes<textarea id="characters" rows="4" placeholder="Names, appearance, wardrobe, visual style"></textarea></label>
+    <button id="promptBtn" class="wide secondary">Build AI storyboard prompt</button>
+    <button id="importScriptBtn" class="wide ghost">Import AI scene JSON</button>
+    <hr>
+    <div class="panel-head"><h2>Soundtrack</h2></div>
+    <div id="musicUpload" class="asset-control"></div>
+    <label>Music level <span id="musicPercent" class="subtle"></span><input id="musicVolume" type="range" min="0" max="1" step=".01"></label>
+    <label class="check"><input id="musicLoop" type="checkbox"> Loop imported music</label>
+    <label class="check"><input id="duck" type="checkbox"> Lower music under voice tracks</label>
+    <div class="helper">Import your own narration, music and sound effects. No audio is generated locally.</div>
+    <div class="project-io"><button id="jsonBtn" class="ghost">Save JSON</button><button id="jsonLoadBtn" class="ghost">Open JSON</button><input id="jsonFile" type="file" accept=".json" hidden></div>
+  </aside>
+  <section class="middle">
+    <div class="workspace-head"><div><p class="eyebrow">EPISODE WORKSPACE</p><h1 id="workspaceName">Untitled episode</h1></div><div class="duration"><strong id="totalTime">03:00</strong><small> / 03:00 target</small></div></div>
+    <div class="viewer panel">
+      <div class="viewer-head"><span>SCENE PREVIEW</span><span id="previewMeta">VERTICAL · 9:16</span></div>
+      <div class="stage"><div id="artFrame" class="art-frame"><img id="artImage" alt="Selected scene artwork" hidden><div id="emptyArt" class="empty-art">Add scene artwork<br><small>PNG, JPG, WEBP</small></div><div id="frameHeader" class="frame-header"></div><div id="frameCard" class="frame-card" hidden></div><div id="frameCaption" class="frame-caption" hidden><span id="frameSpeaker"></span><span id="frameText"></span></div></div><video id="resultVideo" playsinline controls hidden></video></div>
+      <div class="viewer-controls"><button id="prevBtn" title="Previous scene">◀</button><button id="playBtn" class="round" title="Play scene preview">▶</button><button id="nextBtn" title="Next scene">▶|</button><input id="scrub" type="range" min="0" max="30" step=".1" value="0" aria-label="Scene preview time"><span id="scrubTime">00:00 / 00:30</span><button id="previewBtn" class="secondary">Render 12s preview</button></div>
+    </div>
+    <section class="timeline panel">
+      <div class="panel-head"><h2>Scene timeline</h2><div><button id="balanceBtn" class="ghost">Fit to 3 min</button><button id="addBtn" class="secondary">+ Scene</button></div></div>
+      <div class="timeline-bar" id="timelineBar"></div>
+      <div id="sceneList" class="scene-list"></div>
+      <div id="timelineStatus" class="helper"></div>
+    </section>
+  </section>
+  <aside class="right panel">
+    <div class="panel-head"><h2>Scene settings</h2><span id="sceneNumber" class="subtle">01</span></div>
+    <label>Scene name<input id="sceneName"></label>
+    <div class="form-row"><label>Duration (sec)<input id="duration" type="number" min="1" max="180" step="1"></label><label>Camera<select id="motion"><option value="push">Push in</option><option value="pull">Pull out</option><option value="left">Pan left</option><option value="right">Pan right</option><option value="up">Pan up</option><option value="still">Still</option></select></label></div>
+    <label>Framing<select id="framing"><option value="cover">Fill frame / crop</option><option value="contain">Keep full image</option></select></label>
+    <label class="check"><input id="fade" type="checkbox"> Fade at scene edges</label>
+    <label>Scene artwork</label><div id="imageUpload" class="asset-control"></div>
+    <label>Title / end card (optional)<textarea id="card" rows="2" placeholder="Text card or first six seconds of an image scene"></textarea></label>
+    <details><summary>Image generation prompt</summary><textarea id="imagePrompt" rows="5" placeholder="Scene composition, characters, lighting, environment"></textarea><button id="copyImagePrompt" class="wide ghost">Copy image prompt</button><button id="genImageBtn" class="wide" style="margin-top:8px">Generate AI Image</button>
+    </details>
+    <hr><div class="panel-head"><h2>Dialogue & captions</h2><button id="addCueBtn" class="ghost small">+ Cue</button></div>
+    <div id="cueList" class="cue-list"></div><div class="helper">Times are relative to this scene. Captions do not create speech.</div>
+    <hr><div class="panel-head"><h2>Voice & effects</h2></div>
+    <label>Voiceover / dialogue</label><div id="voiceUpload" class="asset-control"></div><textarea id="voiceText" rows="2" placeholder="Type voiceover script here..." style="margin-top:8px"></textarea><div class="form-row" style="margin-top:8px"><select id="voiceSelect"><option value="en-US-ChristopherNeural">Male (Christopher - Deep)</option><option value="en-US-GuyNeural">Male (Guy - Natural)</option><option value="en-US-AriaNeural">Female (Aria - Expressive)</option><option value="en-US-JennyNeural">Female (Jenny - Warm)</option><option value="en-GB-RyanNeural">Male (Ryan - British)</option><option value="en-GB-SoniaNeural">Female (Sonia - British)</option></select><button id="genVoiceBtn" class="wide">Generate Voice</button></div>
+
+    <div class="form-row"><label>Start (sec)<input id="voiceOffset" type="number" min="0" step=".1"></label><label>Level<input id="voiceVolume" type="number" min="0" max="2" step=".05"></label></div>
+    <label>Sound effect</label><div id="sfxUpload" class="asset-control"></div><div class="form-row" style="margin-top:8px"><select id="sfxSelect"><option value="stream">Flowing Forest Stream</option><option value="birds">Forest Birds Chirping</option><option value="dog">Dog Barking</option><option value="vehicle">Passing Vehicle</option><option value="laugh">Joyful Laughing</option><option value="rain">Steady Rainfall</option><option value="wind">Desert / Canyon Wind</option><option value="ocean">Ocean Waves</option><option value="fire">Crackling Campfire</option><option value="footsteps">Trail Footsteps</option><option value="boom">Dramatic Thunder / Boom</option><option value="chime">Mystic Discovery Chime</option><option value="magic">Magic Sparkle / Spell</option><option value="portal">Sci-Fi Portal Hum</option><option value="laser">Sci-Fi Laser Blast</option><option value="powerup">Energy Power-Up</option><option value="alarm">Alert Siren / Alarm</option><option value="sword">Metallic Sword Clash</option><option value="whoosh">Fast Transition Whoosh</option><option value="heartbeat">Suspense Heartbeat</option></select>
+      <button id="genSfxBtn" class="wide">Generate SFX</button></div>
+
+    <div class="form-row"><label>Start (sec)<input id="sfxOffset" type="number" min="0" step=".1"></label><label>Level<input id="sfxVolume" type="number" min="0" max="2" step=".05"></label></div>
+    <div class="scene-actions"><button id="upBtn" class="ghost">↑ Move</button><button id="downBtn" class="ghost">↓ Move</button><button id="duplicateBtn" class="ghost">Duplicate</button><button id="deleteBtn" class="danger">Delete</button></div>
+  </aside>
+</main>
+<div id="jobBar" class="job-bar" hidden><div class="job-detail"><strong id="jobLabel">Rendering</strong><span id="jobMessage"></span><div class="progress"><div id="jobProgress"></div></div></div><button id="cancelBtn" class="ghost">Cancel</button><a id="downloadBtn" class="primary" hidden download>Download MP4</a><button id="closeJobBtn" class="ghost" hidden>Close</button></div>
+<div id="toast" role="status" class="toast" hidden></div>
+<dialog id="modal"><div class="modal-title"><h2 id="modalTitle"></h2><button id="closeModal" class="ghost">✕</button></div><p id="modalHelp" class="helper"></p><textarea id="modalText" rows="14"></textarea><div class="modal-actions"><button id="modalApply" class="primary">Copy</button></div></dialog>
+<script src="/studio.js" defer></script></body></html>

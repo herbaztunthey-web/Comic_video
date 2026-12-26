@@ -44,11 +44,12 @@ def safe_id(value):
 
 
 def save_project(project, pid=None):
+    E.ensure_dirs()
     pid = safe_id(pid) if pid else uuid.uuid4().hex
-    dest = E.PROJECTS/(pid+".json")
-    temp = dest.with_name(dest.stem+"-"+uuid.uuid4().hex+".tmp")
-    temp.write_text(json.dumps(project, indent=2,
-                    ensure_ascii=False), encoding="utf-8")
+    dest = E.PROJECTS / (pid + ".json")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    temp = dest.with_name(dest.stem + "-" + uuid.uuid4().hex + ".tmp")
+    temp.write_text(json.dumps(project, indent=2, ensure_ascii=False), encoding="utf-8")
     os.replace(temp, dest)
     return pid
 

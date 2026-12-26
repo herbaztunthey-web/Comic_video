@@ -233,6 +233,7 @@ class Handler(BaseHTTPRequestHandler):
             self.error(400, str(exc))
 
     def do_POST(self):
+        body = {}
         try:
             if not secrets.compare_digest(self.headers.get("X-Studio-Key", ""), TOKEN):
                 return self.error(403, "Invalid studio session. Reload the page.")

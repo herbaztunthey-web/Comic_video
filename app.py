@@ -222,8 +222,14 @@ class Handler(BaseHTTPRequestHandler):
             if path.startswith("/api/job/"):
                 jid = safe_id(path.rsplit("/", 1)[1])
                 with LOCK:
-                    j = JOBS.get(jid)
-                    return self.respond(200, {k: v for k, v in j.items() if k != "cancel"}) if j else self.error(404, "Job not found.")
+    j = JOBS.get(jid)
+if not j:
+    out_file = E.OUTPUTS / f"{jid}.mp4"
+    if out_file.exists():
+        return self.respond(200, {"id": jid, "state": "done", "progress": 100, "file": f"/outputs/{jid}.mp4", "message": "Export ready"})
+    return self.error(404, "Job not found.")
+return self.respond(200, {k: v for k, v in j.items() if k != "cancel"})
+
             if path.startswith(("/media/", "/demo/")):
                 return self.send_file(E.resolve_asset(path[1:]))
             if path.startswith("/outputs/"):
@@ -490,7 +496,7 @@ class Handler(BaseHTTPRequestHandler):
                         remain -= s["duration"]
 
                 jid = start_job(p, preview)
-                return self.respond(202, {"id": jid})
+                return self.respond(202, {"id": jid, "jobId": jid, "job_id": jid})
 
             if path.startswith("/api/cancel/"):
                 jid = safe_id(path.rsplit("/", 1)[1])

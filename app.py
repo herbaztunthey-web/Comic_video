@@ -219,7 +219,7 @@ class Handler(BaseHTTPRequestHandler):
                 pid = safe_id(path.rsplit("/", 1)[1])
                 f = E.PROJECTS/(pid+".json")
                 return self.respond(200, json.loads(f.read_text(encoding="utf-8"))) if f.is_file() else self.error(404, "Project not found.")
-                    if path.startswith("/api/job/"):
+            if path.startswith("/api/job/"):
             jid = safe_id(path.rsplit("/", 1)[1])
             with LOCK:
                 j = JOBS.get(jid)

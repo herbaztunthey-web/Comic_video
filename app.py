@@ -34,11 +34,15 @@ MAX_JSON = 2 * 1024 * 1024
 
 
 def blank():
-    return E.normalize_project({"name": "Untitled episode", "series": "PiscartSynergy Comics", "episode": "01",
-                                "scenes": [{"name": "Opening scene", "duration": 30}, {"name": "Scene 2", "duration": 30},
-                                           {"name": "Scene 3", "duration": 30}, {
-                                               "name": "Scene 4", "duration": 30},
-                                           {"name": "Scene 5", "duration": 30}, {"name": "Final scene", "duration": 30}]})
+    return E.normalize_project({
+        "name": "Untitled episode",
+        "series": "PiscartSynergy Comics",
+        "episode": "01",
+        "scenes": [
+            {"name": "Scene 1", "duration": 6},
+            {"name": "Scene 2", "duration": 6},
+        ],
+    })
 
 
 def safe_id(value):

@@ -50,7 +50,7 @@ function updateTotals(){
   let t=total();$("totalTime").textContent=mm(t);$("totalTime").style.color=t===180?"#81d7ac":t>180?"#ee8585":"#e9b85c";
   $("workspaceName").textContent=project.name||"Untitled episode";
   $("timelineStatus").textContent=t===180?"Timeline ready · Exactly 3 minutes.":t<180?"Add "+(180-t)+" seconds for a full export.":"Reduce by "+(t-180)+" seconds for a full export.";
-  $("renderBtn").disabled=!!activeJob||t!==180;$("previewBtn").disabled=!!activeJob;
+  $("renderBtn").disabled=!!activeJob||t<=0;$("previewBtn").disabled=!!activeJob;
 }
 function renderScene(){
   const s=scene();$("sceneNumber").textContent=String(selected+1).padStart(2,"0");

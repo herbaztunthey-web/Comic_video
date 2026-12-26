@@ -28,7 +28,7 @@ STATIC = ROOT / "static"
 TOKEN = secrets.token_urlsafe(32)
 LOCK = threading.RLock()
 JOBS = {}
-ID_RE = re.compile(r"^[a-f0-9]{32}$")
+ID_RE = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 MAX_UPLOAD = 100 * 1024 * 1024
 MAX_JSON = 2 * 1024 * 1024
 
@@ -477,7 +477,7 @@ class Handler(BaseHTTPRequestHandler):
                 p = E.normalize_project(
                     body.get("project"),
                     require_media=not preview,
-                    exact_duration=not preview,
+                    exact_duration=false,
                 )
                 if preview:
                     remain = 12

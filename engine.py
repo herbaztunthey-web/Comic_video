@@ -145,7 +145,7 @@ def normalize_project(raw, require_media=False, exact_duration=False):
     total = sum(s["duration"] for s in result["scenes"])
     if total > 180:
         raise ValueError(f"Timeline is {total}s. Maximum is 180 seconds.")
-         if exact_duration and total <= 0:
+    if exact_duration and total <= 0:
          raise ValueError("Timeline must be greater than 0 seconds.")
 
     return result

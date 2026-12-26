@@ -1,10 +1,10 @@
 """PiscartSynergy AI Comic Studio -- local-only HTTP app, Python 3.10+."""
 from __future__ import annotations
-
 import argparse
 import json
 import mimetypes
 import os
+import random
 import re
 import secrets
 import shutil
@@ -333,7 +333,7 @@ class Handler(BaseHTTPRequestHandler):
                 import wave
                 import struct
                 import math
-                import random
+        
                 body = self.json_body()
             sfx = str(body.get("sfx", "stream")).strip()
             sr = 22050

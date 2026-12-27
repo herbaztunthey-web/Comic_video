@@ -202,3 +202,31 @@ $("savedProjects").onchange=async e=>{const id=e.target.value;if(id&&confirmLeav
 $("addBtn").onclick=()=>{if(project.scenes.length>=60)return message("Maximum 60 scenes.",true);project.scenes.push(makeScene("Scene "+(project.scenes.length+1),6));changed();selectScene(project.scenes.length-1)};
 $("duplicateBtn").onclick=()=>{if(project.scenes.length>=60)return message("Maximum 60 scenes.",true);const s=JSON.parse(JSON.stringify(scene()));s.name+=" copy";project.scenes.splice(selected+1,0,s);changed();selectScene(selected+1)};
 $("deleteBtn").onclick=()=>{if(project.scenes.length===1)return message("Keep at least one scene.",true);if(confirm("Delete the selected scene?")){project.scenes.splice(selected,1);changed();selectScene(Math.min(selected,project.scenes.length-1))}};
+function move(delta){let i=selected+delta;if(i<0||i>=project.scenes.length)return;[project.scenes[selected],project.scenes[i]]=[project.scenes[i],project.scenes[selected]];changed();selectScene(i)}
+$("upBtn").onclick=()=>move(-1);$("downBtn").onclick=()=>move(1);
+$("balanceBtn").onclick=()=>{
+  const old=total();if(old===180)return message("Timeline is already 180 seconds.");
+  if(!confirm("Proportionally adjust every scene and caption time to 180 seconds? Imported audio is not stretched."))return;
+  let remaining=180,weight=old;project.scenes.forEach((s,i)=>{const orig=s.duration;const n=i===project.scenes.length-1?remaining:Math.max(1,Math.min(remaining-(project.scenes.length-i-1),Math.round(orig*remaining/weight)));const ratio=n/Math.max(orig,1);s.duration=n;s.cues=s.cues.map(c=>({...c,start:+(c.start*ratio).toFixed(3),end:+(c.end*ratio).toFixed(3)}));s.voice_offset=+(s.voice_offset*ratio).toFixed(3);s.sfx_offset=+(s.sfx_offset*ratio).toFixed(3);remaining-=n;weight-=orig});changed();renderAll();message("Timeline is now 3:00. Review narration and cue alignment.")
+};
+$("prevBtn").onclick=()=>selectScene(selected-1);$("nextBtn").onclick=()=>selectScene(selected+1);$("playBtn").onclick=startPlayback;
+$("scrub").oninput=e=>{stopPlayback();position=Number(e.target.value);$("resultVideo").pause();$("resultVideo").hidden=true;$("artFrame").hidden=false;updatePreview()};
+$("addCueBtn").onclick=()=>{const s=scene();const start=s.cues.length?Math.max(...s.cues.map(c=>c.end)):0;if(start>=s.duration)return message("No unused time after the last cue. Adjust existing timing.",true);s.cues.push({start,end:Math.min(s.duration,start+5),speaker:"Narrator",text:""});changed();renderCues();updatePreview()};
+$("promptBtn").onclick=()=>showModal("prompt","AI storyboard prompt","Copy this into ChatGPT. Paste the generated JSON using Import AI scene JSON.",aiPrompt());
+$("importScriptBtn").onclick=()=>showModal("import","Import AI scene JSON","Paste an object with a scenes array. This replaces the timeline; your series and character notes are retained.","");
+$("closeModal").onclick=()=>$("modal").close();
+$("modalApply").onclick=()=>{
+  if(modalMode==="prompt"){copy($("modalText").value);return}
+  try{let raw=$("modalText").value.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");const data=JSON.parse(raw);const next=normalizeDraft({...project,scenes:data.scenes});if(!confirm("Replace the current scene timeline?"))return;loadProject(next,projectId,true);$("modal").close();message("Scene plan imported. Add the artwork and voice clips.");}catch(e){message(e.message,true)}
+};
+$("copyImagePrompt").onclick=()=>copy(scene().prompt);
+$("genImageBtn").onclick=async()=>{const btn=$("genImageBtn");btn.disabled=true;btn.textContent="Generating...";try{const r=await fetch("/api/generate-image",{method:"POST",headers:{"X-Studio-Key":key,"Content-Type":"application/json"},body:JSON.stringify({prompt:scene().prompt})});const obj=await r.json();if(!r.ok)throw new Error(obj.error||"Generation failed");assetNames.set(obj.ref,obj.name);scene().image=obj.ref;renderScene();renderTimeline();message("AI image generated!");}catch(e){message(e.message,true);}finally{btn.disabled=false;btn.textContent="Generate AI Image";}};
+$("genVoiceBtn").onclick=async()=>{const btn=$("genVoiceBtn");btn.disabled=true;btn.textContent="Generating...";try{const r=await fetch("/api/generate-voice",{method:"POST",headers:{"X-Studio-Key":key,"Content-Type":"application/json"},body:JSON.stringify({text:$("voiceText").value,voice:$("voiceSelect").value})});const obj=await r.json();if(!r.ok)throw new Error(obj.error||"Voice generation failed");assetNames.set(obj.ref,obj.name);scene().voice=obj.ref;renderScene();renderTimeline();message("Voiceover generated!");}catch(e){message(e.message,true);}finally{btn.disabled=false;btn.textContent="Generate Voice";}};
+$("genSfxBtn").onclick=async()=>{const btn=$("genSfxBtn");btn.disabled=true;btn.textContent="Generating...";try{const r=await fetch("/api/generate-sfx",{method:"POST",headers:{"X-Studio-Key":key,"Content-Type":"application/json"},body:JSON.stringify({sfx:$("sfxSelect").value})});const obj=await r.json();if(!r.ok)throw new Error(obj.error||"SFX generation failed");assetNames.set(obj.ref,obj.name);scene().sfx=obj.ref;renderScene();renderTimeline();message("Sound effect generated!");}catch(e){message(e.message,true);}finally{btn.disabled=false;btn.textContent="Generate SFX";}};
+$("jsonBtn").onclick=downloadJSON;$("jsonLoadBtn").onclick=()=>$("jsonFile").click();
+$("jsonFile").onchange=async e=>{const file=e.target.files[0];if(file&&confirmLeave()){try{loadProject(JSON.parse(await file.text()),null,true);message("JSON opened. Media references must exist on this computer.")}catch(err){message(err.message,true)}}e.target.value=""};
+$("renderBtn").onclick=()=>beginExport(false);$("previewBtn").onclick=()=>beginExport(true);
+$("cancelBtn").onclick=async()=>{if(activeJob){try{await api("/api/cancel/"+activeJob,{});$("cancelBtn").disabled=true;setTimeout(()=>$("cancelBtn").disabled=false,1500)}catch(e){message(e.message,true)}}};
+$("closeJobBtn").onclick=()=>$("jobBar").hidden=true;
+window.addEventListener("beforeunload",e=>{if(dirty||activeJob){e.preventDefault();e.returnValue=""}});
+init();

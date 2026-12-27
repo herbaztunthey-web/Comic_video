@@ -113,3 +113,92 @@ function renderCues(){
   const list=$("cueList");list.replaceChildren();const s=scene();
   s.cues.forEach((cue,i)=>{
     const box=element("div","cue"),top=element("div","cue-top"),sp=element("input");sp.placeholder="Speaker / narrator";sp.value=cue.speaker;sp.setAttribute("aria-label","Speaker");
+    sp.addEventListener("input",()=>{cue.speaker=sp.value;changed();updatePreview()});const remove=element("button","danger","×");remove.title="Remove caption";remove.addEventListener("click",()=>{s.cues.splice(i,1);changed();renderCues();updatePreview()});top.append(sp,remove);box.append(top);
+    const times=element("div","form-row");for(const field of ["start","end"]){const lab=element("label","",field==="start"?"Start (s)":"End (s)"),input=element("input");input.type="number";input.min="0";input.max=s.duration;input.step=".1";input.value=cue[field];input.addEventListener("input",()=>{cue[field]=Number(input.value);changed();updatePreview()});lab.append(input);times.append(lab)}box.append(times);
+    const text=element("textarea");text.rows=2;text.placeholder="Caption dialogue";text.value=cue.text;text.addEventListener("input",()=>{cue.text=text.value;changed();updatePreview()});box.append(text);list.append(box)
+  });
+  if(!s.cues.length)list.append(element("div","helper","No captions yet. Add a timed cue."));
+}
+function stopPlayback(){
+  playing=false;cancelAnimationFrame(playFrame);$("playBtn").textContent="▶";
+  for(const a of [previewVoice,previewSfx])if(a)a.pause();previewVoice=previewSfx=null;
+  $("artImage").style.opacity="1";
+}
+function playSceneFromCurrent(){
+  for(const a of [previewVoice,previewSfx])if(a)a.pause();previewVoice=previewSfx=null;
+  const s=scene();if(position>=s.duration)position=0;startPosition=position;startClock=performance.now();
+  const tracks=[["voice","voice_offset","voice_volume"],["sfx","sfx_offset","sfx_volume"]];
+  const nodes=tracks.map(([name,offset,volume])=>{
+    if(!s[name])return null;const a=new Audio(refURL(s[name]));a.volume=Math.min(1,Number(s[volume]));return {a,offset:s[offset],started:false}
+  });previewVoice=nodes[0]?.a;previewSfx=nodes[1]?.a;
+  const tick=now=>{
+    if(!playing)return;position=Math.min(s.duration,startPosition+(now-startClock)/1000);updatePreview();
+    for(const n of nodes){if(n&&!n.started&&position>=n.offset){n.started=true;n.a.currentTime=Math.max(0,position-n.offset);n.a.play().catch(()=>{})}}
+    if(position>=s.duration){
+      if(selected<project.scenes.length-1){
+        selected+=1;position=0;renderScene();renderTimeline();playSceneFromCurrent();return;
+      }
+      stopPlayback();return;
+    }
+    playFrame=requestAnimationFrame(tick);
+  };playFrame=requestAnimationFrame(tick);
+}
+function startPlayback(){
+  if(playing){stopPlayback();return}
+  $("resultVideo").pause();$("resultVideo").hidden=true;$("artFrame").hidden=false;
+  if(selected>=project.scenes.length-1&&position>=scene().duration){selected=0;position=0;renderScene();renderTimeline()}
+  playing=true;$("playBtn").textContent="Ⅱ";playSceneFromCurrent();
+}
+async function updateSaved(){
+  try{const list=await api("/api/projects");const select=$("savedProjects");select.replaceChildren(new Option("Select a project",""));for(const p of list)select.append(new Option(p.name+(p.episode?" (EP "+p.episode+")":""),p.id));select.value=projectId||""}catch(e){message(e.message,true)}
+}
+function aiPrompt(){
+  return "You are a cinematic 3D motion-comic screenwriter. Write a continuous, family-friendly motion-comic episode.\nSERIES: "+project.series+"\nEPISODE: "+project.episode+" – "+project.name+"\nPREMISE: "+(project.premise||"Develop a compelling original mystery with a clear hook and cliffhanger.")+"\nCHARACTER CONSISTENCY: "+(project.characters||"Describe and maintain distinct characters, clothing and visual identity.")+"\nReturn ONLY valid JSON: an object with a scenes array (2–12 scenes). Every scene must match this schema: {\n  \"name\": \"Scene description\", \"duration\": 8, \"motion\": \"push\", \"prompt\": \"Detailed 9:16 cinematic still-image prompt; no text\", \"card\": \"\", \"cues\": [{\"start\": 1, \"end\": 7, \"speaker\": \"Narrator\", \"text\": \"Exact spoken line\"}]\n}\nAllowed motion: push, pull, left, right, up, still. All cue times are relative to the scene; they must be non-overlapping with end <= duration. Keep each spoken line short enough to be heard naturally. Include visual actions, dialogue, humor, suspense and image prompts with consistent character descriptions. Do not include any asset paths or invented audio files.";
+}
+function showModal(mode,title,help,value){modalMode=mode;$("modalTitle").textContent=title;$("modalHelp").textContent=help;$("modalText").value=value;$("modalApply").textContent=mode==="prompt"?"Copy prompt":"Import scenes";$("modal").showModal()}
+async function copy(text){try{await navigator.clipboard.writeText(text);message("Copied to clipboard.")}catch{message("Clipboard unavailable. Select and copy the text manually.",true)}}
+function downloadJSON(){const blob=new Blob([JSON.stringify(project,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=element("a");a.href=url;a.download=(project.name.replace(/[^a-z0-9]+/gi,"_")||"project")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function validateLocal(preview){
+  if(total()<=0)throw new Error("Add at least one scene before exporting.");
+  let remaining=12;
+  project.scenes.forEach((s,i)=>{
+    if(preview&&remaining<=0)return;
+    remaining-=s.duration;
+    if(!Number.isInteger(s.duration)||s.duration<1)throw new Error("Scene "+(i+1)+": enter a positive whole-second duration.");
+    if(!s.image&&!s.card)throw new Error("Scene "+(i+1)+": add artwork or a text card.");
+    let previous=0;for(const c of [...s.cues].sort((a,b)=>a.start-b.start)){if(!c.text||c.start<previous||c.end<=c.start||c.end>s.duration)throw new Error("Scene "+(i+1)+": check caption timing and text.");previous=c.end}
+  });
+}
+async function beginExport(preview){
+  try{
+    stopPlayback();validateLocal(preview);const r=await api("/api/render",{project,preview});activeJob=r.id;updateTotals();$("jobBar").hidden=false;$("jobLabel").textContent=preview?"Rendering preview":"Rendering full episode";$("jobMessage").textContent="Starting rendering engine…";$("jobProgress").style.width="0%";$("cancelBtn").hidden=false;$("downloadBtn").hidden=true;$("closeJobBtn").hidden=true;
+    pollJob(r.id,preview)
+  }catch(e){message(e.message,true)}
+}
+async function pollJob(id,preview){
+  try{
+    const job=await api("/api/job/"+id);$("jobMessage").textContent=job.message;$("jobProgress").style.width=job.progress+"%";
+    if(job.state==="running"||job.state==="queued"){setTimeout(()=>pollJob(id,preview),1000);return}
+    activeJob=null;updateTotals();$("cancelBtn").hidden=true;$("closeJobBtn").hidden=false;
+    if(job.state==="done"){
+      $("jobLabel").textContent=preview?"Preview ready":"Full episode ready";$("downloadBtn").hidden=false;const filename=((project.name.replace(/[^a-z0-9]+/gi,"_")||"Episode").slice(0,75))+(preview?"_preview":"")+".mp4";$("downloadBtn").href=job.file+"?download=1&name="+encodeURIComponent(filename);$("downloadBtn").download=filename;
+      $("artFrame").hidden=true;const v=$("resultVideo");v.src=job.file;v.hidden=false;v.load();message("Video export completed.")
+    }else{$("jobLabel").textContent=job.state==="error"?"Export failed":"Export cancelled";if(job.state==="error")message(job.message,true)}
+  }catch(e){activeJob=null;updateTotals();message("Could not get export status: "+e.message,true)}
+}
+async function init(){
+  try{const status=await api("/api/status");$("engineStatus").textContent=status.ffmpeg?"● Engine ready":"● FFmpeg missing";$("engineStatus").classList.toggle("bad",!status.ffmpeg);
+    loadProject(await api("/api/new"));updateSaved()
+  }catch(e){message(e.message,true);loadProject({scenes:[makeScene("Scene 1",6),makeScene("Scene 2",6)]})}
+}
+for(const id of ["series","name","episode","premise","characters"])bind(id,id);
+bind("preset","preset","change");bind("musicLoop","music_loop","change");bind("duck","duck","change");
+$("musicVolume").addEventListener("input",()=>{project.music_volume=Number($("musicVolume").value);$("musicPercent").textContent=Math.round(project.music_volume*100)+"%";changed()});
+bindScene("sceneName","name");bindScene("duration","duration","input",Number);bindScene("motion","motion","change");bindScene("framing","framing","change");bindScene("fade","fade","change");bindScene("card","card");bindScene("imagePrompt","prompt");bindScene("voiceOffset","voice_offset","input",Number);bindScene("voiceVolume","voice_volume","input",Number);bindScene("sfxOffset","sfx_offset","input",Number);bindScene("sfxVolume","sfx_volume","input",Number);
+$("newBtn").onclick=async()=>{if(confirmLeave()){loadProject(await api("/api/new"));$("savedProjects").value=""}};
+$("demoBtn").onclick=async()=>{if(confirmLeave()){loadProject(await api("/api/demo"));$("savedProjects").value=""}};
+$("saveBtn").onclick=async()=>{try{const r=await api("/api/save",{id:projectId,project});projectId=r.id;dirty=false;$("saveState").textContent="Saved locally";updateSaved();message("Project saved.")}catch(e){message(e.message,true)}};
+$("savedProjects").onchange=async e=>{const id=e.target.value;if(id&&confirmLeave()){try{loadProject(await api("/api/project/"+id),id);e.target.value=id}catch(err){message(err.message,true)}}else e.target.value=projectId||""};
+$("addBtn").onclick=()=>{if(project.scenes.length>=60)return message("Maximum 60 scenes.",true);project.scenes.push(makeScene("Scene "+(project.scenes.length+1),6));changed();selectScene(project.scenes.length-1)};
+$("duplicateBtn").onclick=()=>{if(project.scenes.length>=60)return message("Maximum 60 scenes.",true);const s=JSON.parse(JSON.stringify(scene()));s.name+=" copy";project.scenes.splice(selected+1,0,s);changed();selectScene(selected+1)};
+$("deleteBtn").onclick=()=>{if(project.scenes.length===1)return message("Keep at least one scene.",true);if(confirm("Delete the selected scene?")){project.scenes.splice(selected,1);changed();selectScene(Math.min(selected,project.scenes.length-1))}};
